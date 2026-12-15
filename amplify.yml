@@ -1,0 +1,23 @@
+version: 1
+backend:
+  phases:
+    build:
+      commands:
+        - npm install
+        # Run the Vitest suite before anything deploys. A failing test stops the
+        # build here, so neither the backend (pipeline-deploy) nor the frontend
+        # is updated, and the branch keeps serving its last good deploy.
+        - npm run test:run
+        - npx ampx pipeline-deploy --branch $AWS_BRANCH --app-id $AWS_APP_ID
+frontend:
+  phases:
+    build:
+      commands:
+        - npm run build
+  artifacts:
+    baseDirectory: dist
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*

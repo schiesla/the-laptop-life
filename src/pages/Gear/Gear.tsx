@@ -7,14 +7,7 @@ import { CategoryPill } from '../../components/CategoryPill/CategoryPill';
 import { Eyebrow } from '../../components/Eyebrow/Eyebrow';
 import { Select } from '../../components/Select/Select';
 import { Skeleton } from '../../components/Skeleton/Skeleton';
-
-type SortOption = 'featured' | 'name' | 'price-asc' | 'price-desc';
-
-function parsePrice(price: string | null | undefined): number {
-  if (!price) return 0;
-  const n = parseFloat(price.replace(/[^0-9.]/g, ''));
-  return Number.isNaN(n) ? 0 : n;
-}
+import { sortProducts, type SortOption } from './sortProducts';
 
 export default function Gear() {
   const { products, loading } = useProducts();
@@ -23,21 +16,7 @@ export default function Gear() {
   const categories = ['All', ...new Set(products.map((p) => p.category).filter((c): c is string => c != null))];
   const filtered = active === 'All' ? products : products.filter((p) => p.category === active);
 
-  const sorted = [...filtered].sort((a, b) => {
-    switch (sort) {
-      case 'name':
-        return a.name.localeCompare(b.name);
-      case 'price-asc':
-        return parsePrice(a.price) - parsePrice(b.price);
-      case 'price-desc':
-        return parsePrice(b.price) - parsePrice(a.price);
-      default: {
-        const aPick = a.badge === "Editor's Pick" ? 0 : 1;
-        const bPick = b.badge === "Editor's Pick" ? 0 : 1;
-        return aPick - bPick;
-      }
-    }
-  });
+  const sorted = sortProducts(filtered, sort);
 
   return (
     <div>
